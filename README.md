@@ -1,23 +1,42 @@
-# Java Client Example
+# Java Client and Example
 
-This directory shows how to write a minimal Java check for [Kuberhealthy](https://github.com/kuberhealthy/kuberhealthy). The `ExampleCheck` program reads the `KH_REPORTING_URL` and `KH_RUN_UUID` environment variables that Kuberhealthy injects into checker pods and posts a JSON status report.
+This repository provides a minimal Java client for reporting check results to [Kuberhealthy](https://github.com/kuberhealthy/kuberhealthy) and an example check that uses it.  The `ExampleCheck` program reads the `KH_REPORTING_URL` and `KH_RUN_UUID` environment variables that Kuberhealthy injects into checker pods and posts a JSON status report.
 
-## Extending the check
+## Using the client library
 
-Add your own logic inside `ExampleCheck.java` before the call to `report`. The file defaults to reporting success and includes commented-out lines that show how to report a failure:
+Applications can depend on the client published to GitHub Packages:
+
+```xml
+<dependency>
+  <groupId>io.kuberhealthy</groupId>
+  <artifactId>kuberhealthy-client</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+Add `https://maven.pkg.github.com/OWNER/REPO` as a Maven repository and authenticate with a GitHub token that has permission to read packages.
+
+Within your code, create a `KuberhealthyClient` and call `report`:
+
+```java
+import io.kuberhealthy.client.KuberhealthyClient;
+
+KuberhealthyClient client = new KuberhealthyClient(url, uuid);
+client.report(true, "");
+```
+
+## Extending the example check
+
+Add your own logic inside `ExampleCheck.java` before reporting the result.  The file defaults to reporting success and includes commented-out lines that show how to report a failure:
 
 ```java
 // ok = false;
 // error = "something went wrong";
 ```
 
-Call `report` with `ok=true` when the check succeeds or `ok=false` with an error message when it fails.
+Call `report` with `ok=true` when the check succeeds or `ok=false` with an error message when it fails.  Non-200 responses from Kuberhealthy cause the program to exit with an error so rejected payloads surface immediately.
 
-`report` expects an HTTP 200 response from Kuberhealthy; any other status
-code causes the program to exit with an error so rejected payloads surface
-immediately.
-
-## Building and pushing
+## Building and pushing the container
 
 Build and push the container image:
 

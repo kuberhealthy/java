@@ -1,9 +1,10 @@
-FROM openjdk:17-jdk-slim AS build
+FROM maven:3.9.5-eclipse-temurin-17 AS build
 WORKDIR /app
-COPY ExampleCheck.java .
-RUN javac ExampleCheck.java
+COPY pom.xml .
+COPY src ./src
+RUN mvn -q package
 
-FROM openjdk:17-jre-slim
+FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY --from=build /app/ExampleCheck.class .
-ENTRYPOINT ["java", "ExampleCheck"]
+COPY --from=build /app/target/kuberhealthy-client-*.jar app.jar
+ENTRYPOINT ["java", "-cp", "app.jar", "io.kuberhealthy.example.ExampleCheck"]
